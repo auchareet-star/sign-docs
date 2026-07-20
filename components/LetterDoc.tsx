@@ -14,11 +14,12 @@ const COMPANY_ADDR = [
   "เขตคลองสาน กรุงเทพฯ 10600",
 ];
 
-/** ประกอบประโยคย่อหน้าเนื้อหา: เกริ่นนำ + วัน/เวลา + นำเข้ารายการ */
-function buildBody(l: Letter): string {
+/**
+ * ประกอบส่วนท้ายของย่อหน้าเนื้อหา: วัน/เวลาดำเนินการ + ข้อความนำรายการ
+ * (เกริ่นนำย่อหน้าแรก/สอง แยกไป render ใน JSX เพื่อให้ย่อหน้าสองขึ้นบรรทัดใหม่)
+ */
+function buildTail(l: Letter): string {
   const parts: string[] = [];
-  if (l.intro) parts.push(l.intro.trim());
-
   const time =
     l.timeStart && l.timeEnd ? ` เวลา ${l.timeStart} - ${l.timeEnd} น.` : "";
   const dur = l.duration ? ` รวมระยะเวลาทั้งสิ้น ${l.duration}` : "";
@@ -79,6 +80,9 @@ function ItemList({ items }: { items: string[] }) {
 export function LetterDoc({ letter: l, signature }: Props) {
   const signed = l.status === "เซ็นแล้ว" || !!signature;
 
+  // ย่อหน้าแรก = เกริ่นนำย่อหน้าแรก + ส่วนท้าย (วัน/เวลา + ข้อความนำรายการ)
+  const firstPara = [l.intro.trim(), buildTail(l)].filter(Boolean).join(" ");
+
   return (
     <div className="paper" id="letter-paper">
       <table className="doc-table">
@@ -118,8 +122,9 @@ export function LetterDoc({ letter: l, signature }: Props) {
                   <span>{l.to}</span>
                 </div>
 
-                {/* เนื้อหา */}
-                <p className="body">{buildBody(l)}</p>
+                {/* เนื้อหา: เกริ่นนำย่อหน้าแรก แล้วย่อหน้าสอง (ขึ้นย่อหน้าใหม่ มีย่อหน้า) */}
+                <p className="body">{firstPara}</p>
+                {l.intro2.trim() && <p className="body">{l.intro2.trim()}</p>}
 
                 {/* รายการ */}
                 <ItemList items={l.items} />

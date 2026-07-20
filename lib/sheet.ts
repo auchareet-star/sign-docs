@@ -12,7 +12,8 @@ export interface Letter {
   subject: string;        // เรื่อง
   to: string;             // เรียน
   issueDate: string;      // วันที่ออกหนังสือ
-  intro: string;          // เกริ่นนำ
+  intro: string;          // เกริ่นนำ (ย่อหน้าแรก)
+  intro2: string;         // เกริ่นนำ (ย่อหน้าสอง) — ต่อท้ายย่อหน้าแรกถ้ามีข้อมูล
   workDay: string;        // วันที่ดำเนินการ
   timeStart: string;
   timeEnd: string;
@@ -43,6 +44,7 @@ const HEADER_MAP: Record<string, keyof RawRow> = {
   "เรียน": "to",
   "วันที่ออกหนังสือ": "issueDate",
   "เกริ่นนำ (ย่อหน้าแรก)": "intro",
+  "เกริ่นนำ (ย่อหน้าสอง)": "intro2",
   "วันที่ดำเนินการ": "workDay",
   "เวลาเริ่ม": "timeStart",
   "เวลาสิ้นสุด": "timeEnd",
@@ -119,6 +121,7 @@ function normalizeRow(row: RawRow): Letter | null {
     to: r.to || "",
     issueDate: r.issueDate || "",
     intro: r.intro || "",
+    intro2: r.intro2 || "",
     workDay: r.workDay || "",
     timeStart: r.timeStart || "",
     timeEnd: r.timeEnd || "",
