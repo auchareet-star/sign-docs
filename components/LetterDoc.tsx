@@ -151,9 +151,12 @@ export function LetterDoc({ letter: l, signature }: Props) {
                   <div>{l.signerCompany}</div>
                 </div>
 
-                {/* แบบตอบรับคำขอ */}
+                {/* แบบตอบรับคำขอ — responseNewPage = ขึ้นหน้าใหม่เสมอ, ไม่งั้นต่อตามพื้นที่ที่เหลือ */}
                 {l.hasResponseForm && (
-                  <div className="section-divider">
+                  <div
+                    className={`section-divider${l.responseNewPage ? " page-break" : ""}`}
+                    data-page-break={l.responseNewPage ? "before" : undefined}
+                  >
                     <div className="response-title">แบบตอบรับคำขอ</div>
                     <p>อนุญาตให้ดำเนินการตามรายละเอียดที่แจ้งมาในหนังสือ {l.docCode}</p>
                     <p>☐ อนุญาตให้ดำเนินการ</p>

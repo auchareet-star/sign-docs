@@ -153,6 +153,7 @@ td.code { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* แบบตอบรับคำขอ — ทั้งบล็อก (รวมช่องลงชื่อ) ต้องอยู่หน้าเดียวกัน ไม่ตัดข้ามหน้า */
 .section-divider { margin-top: 30px; padding-top: 8px; break-inside: avoid; page-break-inside: avoid; }
+.section-divider.page-break { break-before: page; page-break-before: always; }
 .response-title { text-align: center; font-weight: 700; margin-bottom: 12px; }
 .dotted { border-bottom: 1px dotted #555; display: inline-block; min-width: 55%; }
 .risk-note { margin-top: 16px; font-size: 14pt; }

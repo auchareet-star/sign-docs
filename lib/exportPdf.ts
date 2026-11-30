@@ -33,7 +33,10 @@ async function capture(el: HTMLElement, scale: number): Promise<Captured> {
  * หาตำแหน่ง "ตัดหน้าได้อย่างปลอดภัย" (canvas px) = ขอบล่างของแต่ละบล็อกในเอกสาร
  * เพื่อไม่ให้การแบ่งหน้าไปหั่นกลางบล็อก (เช่น ช่องลงชื่อ / แบบตอบรับ / ข้อในรายการ)
  */
-function safeBreakPositions(body: HTMLElement, canvasHeight: number): number[] {
+function safeBreakPositions(
+  body: HTMLElement,
+  canvasHeight: number,
+): { breaks: number[]; forced: number[] } {
   const bodyTop = body.getBoundingClientRect().top;
   const ratio = canvasHeight / body.getBoundingClientRect().height;
 
@@ -54,7 +57,15 @@ function safeBreakPositions(body: HTMLElement, canvasHeight: number): number[] {
     .filter((y) => y > 0 && y < canvasHeight)
     .sort((a, b) => a - b);
   breaks.push(canvasHeight); // ปิดท้ายเสมอ
-  return breaks;
+
+  // จุดที่ "ต้อง" ขึ้นหน้าใหม่ = ขอบบนของบล็อกที่มี data-page-break="before"
+  const forced = Array.from(body.querySelectorAll<HTMLElement>('[data-page-break="before"]'))
+    .filter((el) => el.offsetParent !== null)
+    .map((el) => (el.getBoundingClientRect().top - bodyTop) * ratio)
+    .filter((y) => y > 0 && y < canvasHeight)
+    .sort((a, b) => a - b);
+
+  return { breaks, forced };
 }
 
 /**
@@ -99,7 +110,7 @@ export async function exportLetterPdf(fileName: string): Promise<void> {
     const bottomMm = 8;
     const pageContentPx = Math.floor((A4.h - headerHmm - bottomMm) * cont.pxPerMm);
 
-    const breaks = safeBreakPositions(body, canvasH);
+    const { breaks, forced } = safeBreakPositions(body, canvasH);
 
     let start = 0;
     let page = 0;
@@ -113,6 +124,9 @@ export async function exportLetterPdf(fileName: string): Promise<void> {
       }
       // ไม่มีขอบบล็อกพอดี (บล็อกเดียวสูงเกินหนึ่งหน้า) → จำเป็นต้องตัดตรง ๆ
       if (cut < 0) cut = Math.min(target, canvasH);
+      // มีจุดบังคับขึ้นหน้าใหม่ก่อนถึงจุดตัด → ตัดตรงนั้นแทน
+      const f = forced.find((y) => y > start + 1 && y < cut);
+      if (f !== undefined) cut = f;
       cut = Math.round(cut);
 
       const slicePx = cut - start;

@@ -23,6 +23,7 @@ export interface Letter {
   steps: string[];        // ขั้นตอน (แยกบรรทัด)
   closing: string;        // ข้อความปิดท้าย
   hasResponseForm: boolean;
+  responseNewPage: boolean; // แบบตอบรับขึ้นหน้าใหม่เสมอ (ไม่ใช่/ว่าง = ต่อตามพื้นที่ที่เหลือ)
   hasRiskNote: boolean;
   riskNote: string;
   signerName: string;
@@ -54,6 +55,7 @@ const HEADER_MAP: Record<string, keyof RawRow> = {
   "ขั้นตอนการดำเนินการ": "steps",
   "ข้อความปิดท้าย": "closing",
   "มีแบบตอบรับคำขอ": "hasResponseForm",
+  "แบบตอบรับขึ้นหน้าใหม่": "responseNewPage",
   "มีหมายเหตุความเสี่ยง": "hasRiskNote",
   "ข้อความหมายเหตุ": "riskNote",
   "ผู้ลงนาม (บริษัท)": "signerName",
@@ -131,6 +133,7 @@ function normalizeRow(row: RawRow): Letter | null {
     steps: splitLines(r.steps),
     closing: r.closing || "",
     hasResponseForm: yes(r.hasResponseForm),
+    responseNewPage: yes(r.responseNewPage),
     hasRiskNote: yes(r.hasRiskNote),
     riskNote: r.riskNote || "",
     signerName: r.signerName || "",
